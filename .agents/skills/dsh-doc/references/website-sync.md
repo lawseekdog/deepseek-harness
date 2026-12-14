@@ -67,7 +67,7 @@ pnpm docs:dev
 
 The dev server watches mapped source files and reprojects them. Restart it after changing the manifest if the new source is not picked up automatically.
 
-Run the focused website gate before treating the mapping as valid:
+For a focused check of the mapping, run the following command. The full documentation checks include the same site tests and build.
 
 ```sh
 pnpm docs:check
@@ -75,14 +75,7 @@ pnpm docs:check
 
 If Markdown link checks pass but the site build reports a missing fragment, follow the `verify-doc-site-fragments` source and target paths. Preserve the English GitHub id with an explicit alias in authored Markdown or in the owning generator.
 
-Before committing a documentation-site change, run:
-
-```sh
-pnpm run test:docs
-pnpm run doc-sync
-pnpm run lint
-git diff --check
-```
+Before committing a documentation-site change, run [full documentation validation](../SKILL.md#validation) and lint.
 
 Use [dsh-pre-push-checks](../../dsh-pre-push-checks/SKILL.md) before pushing. Report the canonical files changed, manifest entries added or removed, public routes affected, and the exact checks run.
 
