@@ -1,16 +1,16 @@
 ---
 name: dsh-find-simplifications
-description: 'Use when working in the deepseek-harness repo to find non-obvious simplification candidates, remove redundant comments or implementation-heavy documentation, write proposed Agent Notes or inline TODO/FIXME/XXX notes, audit or coalesce superseded Agent Notes, or fold worthwhile simplification ideas from another PR; especially for dead, duplicated, speculative, over-built, added-then-removed, or hand-rolled-where-a-dependency-exists surfaces.'
+description: Use for DeepSeek Harness simplification surveys, removing redundant comments or implementation-heavy documentation, and writing or consolidating simplification proposals in Agent Notes, TODOs or related PRs. Skip routine wording edits and unrelated note maintenance.
 ---
 
 # Finding DeepSeek Harness Simplifications
 
-This skill helps turn a broad "find things to simplify" request into evidence-backed Agent Notes that remove or collapse existing harness surface area. It is guidance, not a checklist: follow the code, keep judgment active, and prefer a few well-proven candidates over a pile of thin guesses.
+For a read-only survey, report a few well-supported candidates and their tradeoffs. Write Agent Notes, edit files or update PRs only within the user's requested scope.
 
 ## Start With Repo Context
 
-- Read `AGENTS.md`, especially the pre-release stance and the conventions (including the tests-are-not-golden-truth and Agent Notes-are-not-golden-truth doctrines), plus [docs/defensive-patterns.md](../../../docs/defensive-patterns.md) and [docs/testing.md](../../../docs/testing.md).
-- Skim [docs/architecture.md](../../../docs/architecture.md) before judging anything under `packages/`; simplifications that fight the service map or event taxonomy need extra evidence.
+- Follow [AGENTS.md](../../../AGENTS.md). Read [defensive patterns](../../../docs/defensive-patterns.md) before lifecycle, concurrency, subprocess or teardown work and [testing policy](../../../docs/testing.md) when assessing test coverage.
+- Consult relevant [architecture](../../../docs/architecture.md) sections for cross-package or plugin design. Proposals that change the service map or event taxonomy need extra evidence.
 - Use the Agent Note tree and its [rules](../../notes/README.md) to understand intentional architecture. The most relevant implemented examples are [drop mutable session summary](../../notes/implemented/simplification/2026-06-19-drop-mutable-session-summary.md), [handle-based session persistence](../../notes/implemented/architecture/2026-08-27-handle-based-session-persistence.md), [JSONL-only first-party Session persistence](../../notes/implemented/simplification/2026-08-30-jsonl-only-session-persistence.md), [capability seams](../../notes/implemented/architecture/2026-06-13-capability-seams.md), and the twin-adapter Agent Notes.
 - Treat dual LLM adapters as intentional by default. Session persistence is different: JSONL is the sole first-party provider, while the backend-neutral service remains available to out-of-tree providers. Do not propose deleting an LLM twin or the persistence seam as "low effort" unless the user explicitly overrides that constraint. Removing an unused method or hook inside a protected seam can still be valid if it does not collapse the protected design.
 
@@ -138,8 +138,7 @@ Diff the sibling branch against `origin/master`, not against the current PR bran
 - Port non-overlapping Agent Notes or TODOs that meet the quality bar.
 - Consolidate overlapping material into the existing Agent Note that owns the topic.
 - Do not port duplicate or lower-confidence proposals just to preserve the count.
-- Update the PR body so reviewers see the true candidate count and scope.
-- Close the duplicate PR only when the user asked you to, or when you clearly own that housekeeping.
+- Update the PR body with the candidate count and scope only when authorized to edit it. Close a duplicate PR only at the user's explicit request.
 
 ## Validation And PR Hygiene
 
