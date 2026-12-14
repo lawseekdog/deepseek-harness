@@ -1,6 +1,6 @@
 ---
 name: dsh-doc
-description: Create, restructure, review, audit, or migrate DeepSeek Harness Markdown documentation, package READMEs, and the documentation website using audience-first hierarchy, kind-mapped YAML metadata, bilingual line alignment, summary/contents navigation, progressive user-to-developer detail, executed-operation fact-checking, and repository validation. Use for new or revised DSH docs, docs-tree organization, documentation-quality audits and budgets, website page publishing, and bilingual documentation structure changes.
+description: Use for authoring, restructuring, reviewing or migrating DeepSeek Harness documentation and package READMEs, auditing docs and budgets, maintaining bilingual pairs or publishing website pages. Use the short workflow for wording-only edits. Skip when consulting docs as background.
 ---
 
 # DeepSeek Harness documentation
@@ -25,26 +25,27 @@ The DeepSeek Harness documentation standard: make every page searchable, newcome
 
 ## Workflow
 
-Follow this sequence for each requested scope. Keep the common reader path brief, but do not delete failures, ownership, limitations, or other required contracts merely to reduce words.
+**Wording only.** For spelling, punctuation or phrasing that preserves meaning, structure and links, check the target passage and applicable instructions. Update any bilingual counterpart and go directly to [Validation](#validation).
 
-1. Read root and more-specific `AGENTS.md`, [the documentation standard](../../../docs/AGENTS.md), the target page, its source/tests, navigation owner, and bilingual record.
+**Substantive changes.** Apply the steps relevant to the requested change. Preserve failure modes, ownership and limitations.
+
+1. Read applicable `AGENTS.md` instructions, relevant parts of [the documentation standard](../../../docs/AGENTS.md) and the target page. Check source and tests for changed claims, navigation for route changes and the bilingual record for paired pages.
 2. Classify the page by one primary job and reader: product quick start, user task guide, contributor tutorial, architecture overview, package/subsystem reference, generated reference, agent instruction, decision record, or scratch.
 3. Place the page at its nearest owner. Keep package contracts beside package code; use `docs/` for cross-package learning, user, developer, architecture, discussion, and expiring scratch material.
 4. Define the reader's starting state, observable outcome, likely failure, recovery path, and next useful depth before writing details.
 5. Add or revise YAML metadata — assign the `kind` that maps to the template for this document's job — then write `Summary`, `Table of Contents`, user-facing content, developer-facing content, optional `Further Exploration`, and final `Dev Note` in that order where the document type permits.
-6. Update the bilingual counterpart in the same pass. Keep headings, lists, tables, code, links, frontmatter layout, and physical line count aligned.
-7. Verify every claim against code, tests, generators, package metadata, or a current decision owner — and run the operations the page instructs, per the fact-check procedure below. Update the owner before any derivative artifact.
-8. Run focused checks, then `pnpm run test:docs`, `pnpm run doc-sync`, `pnpm run lint`, and `git diff --check`; re-read the complete diff for correctness and then for brevity and repository fit.
+6. For paired pages, update the counterpart in the same pass. Keep headings, lists, tables, code, links, frontmatter layout, and physical line count aligned.
+7. Verify new or changed claims against code, tests, generators, package metadata or a current decision owner. Follow the fact-check procedure below for operations. Update the owner before any derivative artifact.
+8. Follow [Validation](#validation) and review the diff for accuracy, brevity and repository fit.
 
 ## Fact-check procedure: test, do not assume
 
-Documentation states how the product behaves today, and the only admissible evidence for an operation claim is having run it. This procedure is mandatory for every new document and every new paragraph that claims an operation, command, default, error, or platform difference.
+Verify each new or changed claim about an operation, command, default, error or platform difference. In an audit, verify all such claims within the requested scope.
 
 1. **Classify the subject before writing install guidance.** Read the facts, never the folder name: `package.json` for a `dsh.bundle.patch` declaration, and the entry file for the plugin shape (`apply` export or a default service export is a plugin; a plain module API is a library). A bundle installs with `dsh plugin --profile <name> add <package>` and is the only package shape for which that command activates a profile layer; a plugin mounts as a `cordis.yml` row; a library is a dependency with no install path of its own. Packages with special status (libraries, bundles) get their own README template — never a plugin README with install guidance that does not apply.
-2. **Run every claimed operation against the current checkout.** Execute each CLI command, config snippet, and profile or patch example exactly as the document will show it; write down only what you observed, including the exact output, warnings, and failure modes. If a claim depends on a key or a network you do not have, say so and name the verification owner instead of asserting the behavior.
+2. **Verify operations against the current checkout.** Run the documented commands and examples within the authorized scope. Record observed output, warnings and failure modes. If permission, keys or network access are unavailable, state the limitation and name the verification owner.
 3. **Delete what you could not reproduce.** Never carry a command, field, default value, or behavior from memory, analogy, or a neighboring package's README. When a claim fails to reproduce, fix the claim — not the test.
-4. **Check old docs against latest master.** Before revising pre-existing pages, `git fetch origin` and compare the section against `origin/master`; the pairing sidecar recovers the last-confirmed text of either side. A stale statement on master is still wrong: correct it against the code, not against the old prose.
-5. **Re-record the pair after every edit.** Each paired edit re-runs `pnpm run verify-translation-pairing --write <pair>` so the sidecar tracks the confirmed pair.
+4. **Compare upstream only when needed.** Use the checkout and pairing record for local changes. Fetch `origin` only when the task requires the latest `origin/master` and the local ref cannot establish it.
 
 ## Kind system and templates
 
@@ -115,13 +116,13 @@ Use [dsh-prose-standard](../dsh-prose-standard/SKILL.md) for sentence-level cont
 Validate the affected format, not merely Markdown syntax. A strong promise needs a focused valid fixture and an invalid fixture that proves the top-level gate can fail.
 
 - README metadata: parse YAML, map `kind` to its template and document standard, reject `name`, `audience`, ungoverned `tags`, and README-local `i18n` metadata, and reject missing or advertisement-style descriptions.
-- Bilingual pages: verify structure, exact line count, terminology, link parity, and the sidecar record.
+- Bilingual pages: verify structure, exact line count, terminology and link parity. After both sides agree, run `pnpm run verify-translation-pairing --write <pair>` once per edited pair to update the sidecar.
 - Tutorials: exercise the documented entry path or name an explicit manual verification owner.
 - Generated references: run the deterministic freshness check and report retrieval-size measures.
-- Package READMEs: run model-experience and limitation checks, then package-focused tests when behavior claims changed; re-run every command the README instructs before merging a claim about it.
+- Package READMEs: check model experience and limitations. Run package-focused tests for changed behavior claims and verify the affected commands.
 - Skills: run the repository's skill-invocation metadata check.
 
-Run `pnpm run test:docs` for the quick comprehensive documentation checks (pairing, wrap, links, README gates, budgets, skill metadata, Agent Note gates) before the full `pnpm run doc-sync`.
+Run `git diff --check`. For local wording edits, check only the affected format. For broader feedback during editing, use `pnpm run test:docs`. For full validation or before pushing docs, run `pnpm run doc-sync` once. It [includes the quick checks](../../../scripts/run-gates.ts), so skip `test:docs` when running it. Run `pnpm run lint` for substantive documentation changes.
 
 ## Dev Note
 

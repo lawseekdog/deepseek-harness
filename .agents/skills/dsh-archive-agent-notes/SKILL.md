@@ -1,11 +1,11 @@
 ---
 name: dsh-archive-agent-notes
-description: Use when adding, auditing, pruning, archiving, restoring, or reviewing Agent Notes in deepseek-harness; checks every new note for superseded active records, classifies implemented notes by future decision value, deletes rejected notes that no longer prevent a tempting fallacy, and applies the frozen archived/{kind} triplet and manifest rules.
+description: Use for DeepSeek Harness Agent Note lifecycle work, including supersession checks for every new note, retention audits, archiving, pruning and restoration. Skip when consulting a note for background.
 ---
 
 # Archive DeepSeek Harness Agent Notes
 
-Reduce the active decision corpus without erasing history that can still guide work. Judge every note semantically; word count and age are discovery aids, never archive criteria.
+For a read-only review or audit, classify the requested notes and report recommendations without changing files or running post-edit checks. For authorized changes, preserve history that can still guide work. Judge notes by their content. Word count and age are discovery aids only.
 
 ## Read the contracts
 
@@ -57,12 +57,12 @@ For rejected notes:
 2. Make no body edits. Insert only `Archived: YYYY-MM-DD` immediately below `Status: implemented` in both language files, using the archival date and the same value on both sides.
 3. Re-record the sidecar hashes mechanically for the two metadata-only edits. Do not translate, reformat, update facts, or repair links inside the note.
 4. Search for inbound links from active prose. Redirect them to current authority, retarget them to the archived path only when the historical snapshot is intentionally cited, or delete them. Never verify or repair links out of the archived note.
-5. Run `pnpm run verify-archived-agent-notes --write`. Its append-only mode first proves every existing seal still matches, then adds only the new triplet hashes. Run the normal verifier afterward.
+5. Run `pnpm run verify-archived-agent-notes --write`. Its append-only mode first proves every existing seal still matches, then adds only the new triplet hashes. The [validation step](#validate-and-report) runs the normal verifier afterward.
 
 After the triplet is sealed, never edit, move, translate, reformat, or delete it. Archived notes remain valid inbound-link targets but are historical snapshots, not authority for current behavior.
 
 ## Validate and report
 
-Run the archive verifier's focused test, `pnpm run verify-archived-agent-notes`, `pnpm run doc-sync`, `pnpm run lint`, and `git diff --check`; select any additional evidence through [dsh-pre-push-checks](../dsh-pre-push-checks/SKILL.md).
+After changes, run the archive verifier's focused test, `pnpm run doc-sync`, `pnpm run lint` and `git diff --check`. [Doc-sync](../../../scripts/run-gates.ts) includes `verify-archived-agent-notes`. Select additional checks for the outgoing diff through [dsh-pre-push-checks](../dsh-pre-push-checks/SKILL.md).
 
 Report active implemented notes kept, implemented notes archived, rejected notes kept/deleted, proposed notes rejected if any, and every genuinely borderline case with its word count and chosen outcome. Do not claim archived outbound links are valid: the archive verifier intentionally never checks them.
